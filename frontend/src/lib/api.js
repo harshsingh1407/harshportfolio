@@ -1,4 +1,4 @@
-const RAW_BASE = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
+const RAW_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:5000').trim().replace(/\/+$/, '');
 export const API_BASE = RAW_BASE;
 
 const TOKEN_KEY = 'portfolio_admin_token';
