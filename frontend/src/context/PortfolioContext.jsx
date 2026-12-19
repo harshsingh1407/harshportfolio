@@ -1,53 +1,31 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { apiFetch, resolveApiUrl } from '../lib/api';
-import {
-  DEFAULT_CERTIFICATES,
-  DEFAULT_EXPERIENCES,
-  DEFAULT_PROJECTS,
-  DEFAULT_RESUME_URL,
-  DEFAULT_SKILLS,
-} from '../lib/defaults';
+
+const EMPTY_PORTFOLIO = {
+  projects: [],
+  skills: [],
+  experiences: [],
+  certificates: [],
+  resumeUrl: '',
+  resumeName: 'Harsh_Singh_Resume.pdf',
+};
 
 const PortfolioContext = createContext({
-  projects: DEFAULT_PROJECTS,
-  skills: DEFAULT_SKILLS,
-  experiences: DEFAULT_EXPERIENCES,
-  certificates: DEFAULT_CERTIFICATES,
-  resumeUrl: DEFAULT_RESUME_URL,
-  resumeName: 'Harsh_Singh_Resume.pdf',
+  ...EMPTY_PORTFOLIO,
   loading: false,
-  source: 'default',
+  source: 'api',
   refreshPortfolio: async () => {},
 });
 
 export const PortfolioProvider = ({ children }) => {
-  const [data, setData] = useState({
-    projects: DEFAULT_PROJECTS,
-    skills: DEFAULT_SKILLS,
-    experiences: DEFAULT_EXPERIENCES,
-    certificates: DEFAULT_CERTIFICATES,
-    resumeUrl: DEFAULT_RESUME_URL,
-    resumeName: 'Harsh_Singh_Resume.pdf',
-  });
+  const [data, setData] = useState(EMPTY_PORTFOLIO);
   const [loading, setLoading] = useState(true);
-  const [source, setSource] = useState('default');
+  const [source, setSource] = useState('api');
 
   const refreshPortfolio = useCallback(async () => {
     try {
       const res = await apiFetch('/api/portfolio');
       if (!res || typeof res !== 'object') return;
-
-      const hasSeededData =
-        (res.projects?.length || 0) > 0 ||
-        (res.skills?.length || 0) > 0 ||
-        (res.experiences?.length || 0) > 0 ||
-        (res.certificates?.length || 0) > 0 ||
-        Boolean(res.resume);
-
-      if (!hasSeededData) {
-        setSource('default');
-        return;
-      }
 
       setData({
         projects: Array.isArray(res.projects)
@@ -71,8 +49,7 @@ export const PortfolioProvider = ({ children }) => {
       });
       setSource('api');
     } catch {
-      // Backend offline or not configured yet — keep graceful bundled defaults
-      setSource('default');
+      setSource('error');
     } finally {
       setLoading(false);
     }
